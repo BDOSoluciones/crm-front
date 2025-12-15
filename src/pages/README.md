@@ -1,0 +1,1 @@
+Coloca aquí tus páginas principales, por ejemplo: Login, Dashboard, Perfil, etc.

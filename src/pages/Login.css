@@ -1,0 +1,253 @@
+* {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        /* Contenedor de la página de login (evita depender de estilos globales del body) */
+        .login-page {
+            background: linear-gradient(135deg, rgba(1, 2, 25, 1) 0%, rgba(0, 1, 11, 1) 100%);
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bubbles-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(123, 31, 143, 0.4) 0%, rgba(63, 31, 143, 0.4) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: transform 0.3s ease-out;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .login-container {
+            display: flex;
+            width: 900px;
+            height: 500px;
+            background: rgba(29, 5, 32, 0.15);
+            backdrop-filter: blur(20px);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Panel de Frases Motivadoras */
+        .motivational-panel {
+            flex: 1;
+            background: rgba(29, 5, 32, 0.2);
+            backdrop-filter: blur(15px);
+            color: white;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            border-right: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        
+          .panel-divider {
+            width: 1px;
+            background: linear-gradient(to bottom, transparent, rgba(255, 255, 255, 0.3), transparent);
+            margin: 0 20px;
+        }
+
+        .motivational-quote {
+            font-size: 22px;
+            font-weight: 400;
+            line-height: 1.5;
+            margin-bottom: 10px;
+            font-style: italic;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .quote-author {
+            font-size: 14px;
+            opacity: 0.9;
+            font-weight: 600;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .quote-author::before {
+            content: "— ";
+            margin-right: 5px;
+        }
+
+        /* Panel de Login */
+        .login-panel {
+            flex: 1;
+            padding: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: rgba(248, 250, 252, 0.1);
+            backdrop-filter: blur(15px);
+        }
+
+        .login-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 10px;
+            text-align: center;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .login-logo {
+            max-width: 170px;
+            height: auto;
+            border-radius: 1px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: rgba(255, 255, 255, 0.95);
+            font-weight: 500;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+            color: white;
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.18);
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(60deg, rgb(97, 141, 255, 0.7), rgb(87, 4, 117, 0.8));
+            backdrop-filter: blur(10px);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(60deg, rgb(117, 151, 255, 0.9), rgb(97, 14, 137, 0.9));
+            box-shadow: 0 5px 15px rgba(123, 31, 143, 0.4);
+        }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .login-footer a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .login-footer a:hover {
+            color: white;
+        }
+        @media (max-width: 1024px) {
+            .login-container {
+                width: 90% !important;
+                max-width: 800px;
+                height: auto;
+                min-height: 450px;
+            }
+            .motivational-panel,
+            .login-panel {
+                padding: 30px !important;
+            }
+            .motivational-quote {
+                font-size: 20px !important;
+            }
+        }
+        @media (max-width: 768px) {
+            .login-container {
+                flex-direction: column;
+                height: auto;
+                margin: 20px;
+            }
+            .motivational-panel {
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+                padding: 25px !important;
+            }
+            .motivational-quote {
+                font-size: 18px !important;
+            }
+            .login-panel {
+                padding: 30px !important;
+            }
+        }
+        /* Móviles pequeños (hasta 576px) */
+        @media (max-width: 576px) {
+            .login-container {
+                width: 95% !important;
+                margin: 10px;
+            }
+            .motivational-panel,
+            .login-panel {
+                padding: 20px !important;
+            }
+            .login-title {
+                font-size: 24px !important;
+            }
+            .motivational-quote {
+                font-size: 16px !important;
+            }
+            .form-group input {
+                padding: 10px 12px !important;
+            }
+        }
+        /* Ajustar burbujas en móviles */
+        @media (max-width: 768px) {
+            .bubble {
+                max-width: 80px !important;
+                max-height: 80px !important;
+            }
+        }

@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM - Con Sistema de Chat</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        :root {
+            --bg-primary: #202123;
+            --bg-secondary: #343541;
+            --bg-tertiary: #444654;
+            --text-primary: #ffffff;
+            --text-secondary: #d1d5db;
+            --text-tertiary: #9ca3af;
+            --border-color: #4a4a4a;
+            --hover-bg: #2d2d2d;
+            --active-bg: #3A439C;
+            --chat-bg: #1E293F;
+            --chat-border: #e5e5e5;
+        }
+
+        .light-mode {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-tertiary: #ffffff;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --text-tertiary: #9ca3af;
+            --border-color: #e5e7eb;
+            --hover-bg: #f3f4f6;
+            --active-bg: #89B4FA;
+            --chat-bg: #ffffff;
+            --chat-border: #d1d5db;
+        }
+
+        body {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Menú Lateral */
+        .sidebar {
+            width: 260px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .sidebar.collapsed {
+            width: 60px;
+        }
+
+        /* Header del Menú */
+        .sidebar-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar.collapsed .sidebar-header {
+            justify-content: center;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+
+        .sidebar.collapsed .logo {
+            display: none;
+        }
+
+        .toggle-btn {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        .toggle-btn:hover {
+            background: var(--hover-bg);
+        }
+
+        /* Barra Superior */
+        .top-bar {
+            position: fixed;
+            top: 0;
+            left: 260px;
+            right: 320px;
+            height: 60px;
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .sidebar.collapsed ~ .top-bar {
+            left: 60px;
+        }
+
+        .chat-panel.collapsed ~ .top-bar {
+            right: 60px;
+        }
+
+        .sidebar.collapsed.chat-panel.collapsed ~ .top-bar {
+            left: 60px;
+            right: 60px;
+        }
+
+        .datetime {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .theme-switch {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #4a4a4a;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "🌙";
+            height: 20px;
+            width: 20px;
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        input:checked + .slider {
+            background-color: #3b82f6;
+        }
+
+        input:checked + .slider:before {
+            content: "☀️";
+            transform: translateX(26px);
+        }
+
+        /* Contenido del Menú */
+        .menu-content {
+            flex: 1;
+            padding: 8px;
+            overflow-y: auto;
+        }
+
+        .sidebar.collapsed .menu-content {
+            display: none;
+        }
+
+        /* Items del Menú */
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 6px;
+            margin-bottom: 4px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .menu-item:hover {
+            background: var(--hover-bg);
+        }
+
+        .menu-item.active {
+            background: var(--active-bg);
+            color: white;
+        }
+
+        .menu-icon {
+            font-size: 18px;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .menu-text {
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .sidebar.collapsed .menu-text {
+            display: none;
+        }
+
+        /* Panel de Chat */
+        .chat-panel {
+            width: 320px;
+            background: var(--chat-bg);
+            border-left: 1px solid var(--chat-border);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .chat-panel.collapsed {
+            width: 60px;
+        }
+
+        .chat-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--chat-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-tertiary);
+        }
+
+        .chat-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+
+        .chat-panel.collapsed .chat-title {
+            display: none;
+        }
+
+        .chat-toggle {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+
+        .chat-toggle:hover {
+            background: var(--hover-bg);
+        }
+
+        /* Filtros del Chat */
+        .chat-filters {
+            padding: 16px;
+            border-bottom: 1px solid var(--chat-border);
+            background: var(--bg-tertiary);
+        }
+
+        .chat-panel.collapsed .chat-filters {
+            display: none;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .filter-tab {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .filter-tab.active {
+            background: var(--active-bg);
+            color: white;
+            border-color: var(--active-bg);
+        }
+
+        .show-all {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        /* Lista de Chats */
+        .chat-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px;
+        }
+
+        .chat-panel.collapsed .chat-list {
+            display: none;
+        }
+
+        .chat-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            margin-bottom: 4px;
+        }
+
+        .chat-item:hover {
+            background: var(--hover-bg);
+        }
+
+        .chat-item.active {
+            background: var(--active-bg);
+        }
+
+        .chat-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .chat-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .chat-name {
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+
+        .chat-message {
+            color: var(--text-tertiary);
+            font-size: 12px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chat-time {
+            font-size: 11px;
+            color: var(--text-tertiary);
+            margin-top: 2px;
+        }
+
+        /* Contenido Principal */
+        .main-content {
+            flex: 1;
+            background: var(--bg-secondary);
+            padding: 80px 20px 20px 20px;
+            margin-left: 260px;
+            margin-right: 320px;
+            transition: all 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar.collapsed ~ .main-content {
+            margin-left: 60px;
+        }
+
+        .chat-panel.collapsed ~ .main-content {
+            margin-right: 60px;
+        }
+
+        .sidebar.collapsed.chat-panel.collapsed ~ .main-content {
+            margin-left: 60px;
+            margin-right: 60px;
+        }
+
+        /* Footer del Menú */
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .sidebar.collapsed .sidebar-footer {
+            display: none;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            background: var(--active-bg);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+
+        .user-details {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: bold;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .user-email {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Menú Lateral Izquierdo -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">CRM</div>
+                <button class="toggle-btn" id="toggleBtn">≡</button>
+            </div>
+
+            <div class="menu-content">
+                <div class="menu-item active">
+                    <span class="menu-icon">🏠</span>
+                    <span class="menu-text">Dashboard</span>
+                </div>
+                <div class="menu-item">
+                    <span class="menu-icon">👥</span>
+                    <span class="menu-text">Clientes</span>
+                </div>
+                <div class="menu-item">
+                    <span class="menu-icon">📊</span>
+                    <span class="menu-text">Ventas</span>
+                </div>
+                <div class="menu-item">
+                    <span class="menu-icon">📅</span>
+                    <span class="menu-text">Citas</span>
+                </div>
+                <div class="menu-item">
+                    <span class="menu-icon">📋</span>
+                    <span class="menu-text">Reportes</span>
+                </div>
+                <div class="menu-item">
+                    <span class="menu-icon">⚙️</span>
+                    <span class="menu-text">Configuración</span>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">U</div>
+                    <div class="user-details">
+                        <div class="user-name">Usuario Admin</div>
+                        <div class="user-email">admin@crm.com</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Barra Superior -->
+        <div class="top-bar" id="topBar">
+            <div class="datetime" id="datetime">Cargando...</div>
+            <div class="theme-switch">
+                <span id="themeLabel">Modo Oscuro</span>
+                <label class="switch">
+                    <input type="checkbox" id="themeToggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Contenido Principal -->
+        <div class="main-content">
+            <h1>Bienvenido al CRM</h1>
+            <p>Contenido principal de tu aplicación</p>
+            <div style="margin-top: 120px;">
+                <p>Este es un ejemplo de contenido que se adapta al modo claro/oscuro.</p>
+                <p>El panel de chat a la derecha muestra conversaciones recientes.</p>
+            </div>
+        </div>
+
+        <!-- Panel de Chat Derecho -->
+        <div class="chat-panel" id="chatPanel">
+            <div class="chat-header">
+                <div class="chat-title"># Messages</div>
+                <button class="chat-toggle" id="chatToggle">×</button>
+            </div>
+
+            <div class="chat-filters">
+                <div class="filter-tabs">
+                    <div class="filter-tab active">NOTES</div>
+                    <div class="filter-tab">ALIATS</div>
+                    <div class="filter-tab">CART</div>
+                </div>
+                <div class="show-all">
+                    <span>📋</span>
+                    <span>Show All</span>
+                </div>
+            </div>
+
+            <div class="chat-list">
+                <!-- Lista de chats -->
+                <div class="chat-item active">
+                    <div class="chat-avatar">AP</div>
+                    <div class="chat-content">
+                        <div class="chat-name">Ancise Parker</div>
+                        <div class="chat-message">Kotilla cartine</div>
+                        <div class="chat-time">Hace 2 min</div>
+                    </div>
+                </div>
+
+                <div class="chat-item">
+                    <div class="chat-avatar">AM</div>
+                    <div class="chat-content">
+                        <div class="chat-name">Alfa Masech</div>
+                        <div class="chat-message">Taiwania left 7 min eggs</div>
+                        <div class="chat-time">Hace 7 min</div>
+                    </div>
+                </div>
+
+                <div class="chat-item">
+                    <div class="chat-avatar">AB</div>
+                    <div class="chat-content">
+                        <div class="chat-name">Aboninkone</div>
+                        <div class="chat-message">Somilla cartine</div>
+                        <div class="chat-time">Hace 12 min</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sidebar = document.getElementById('sidebar');
+        const toggleBtn = document.getElementById('toggleBtn');
+        const chatPanel = document.getElementById('chatPanel');
+        const chatToggle = document.getElementById('chatToggle');
+        const themeToggle = document.getElementById('themeToggle');
+        const themeLabel = document.getElementById('themeLabel');
+        const datetimeElement = document.getElementById('datetime');
+
+        // Toggle del menú lateral
+        toggleBtn.addEventListener('click', function() {
+            sidebar.classList.toggle('collapsed');
+            toggleBtn.innerHTML = sidebar.classList.contains('collapsed') ? '☰' : '≡';
+            updateTopBarPosition();
+        });
+
+        // Toggle del panel de chat
+        chatToggle.addEventListener('click', function() {
+            chatPanel.classList.toggle('collapsed');
+            chatToggle.innerHTML = chatPanel.classList.contains('collapsed') ? '💬' : '×';
+            updateTopBarPosition();
+        });
+
+        // Función para actualizar la posición de la barra superior
+        function updateTopBarPosition() {
+            const topBar = document.getElementById('topBar');
+            const sidebarCollapsed = sidebar.classList.contains('collapsed');
+            const chatCollapsed = chatPanel.classList.contains('collapsed');
+            
+            // Remover todas las clases de posición
+            topBar.classList.remove('sidebar-collapsed', 'chat-collapsed', 'both-collapsed');
+            
+            // Aplicar las clases correctas según el estado
+            if (sidebarCollapsed && chatCollapsed) {
+                topBar.style.left = '60px';
+                topBar.style.right = '60px';
+            } else if (sidebarCollapsed) {
+                topBar.style.left = '60px';
+                topBar.style.right = '320px';
+            } else if (chatCollapsed) {
+                topBar.style.left = '260px';
+                topBar.style.right = '60px';
+            } else {
+                topBar.style.left = '260px';
+                topBar.style.right = '320px';
+            }
+        }
+
+        // Actualizar fecha y hora
+        function updateDateTime() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+            };
+            datetimeElement.textContent = now.toLocaleDateString('es-ES', options);
+        }
+
+        // Toggle del tema claro/oscuro
+        themeToggle.addEventListener('change', function() {
+            if (this.checked) {
+                document.body.classList.add('light-mode');
+                themeLabel.textContent = 'Modo Claro';
+            } else {
+                document.body.classList.remove('light-mode');
+                themeLabel.textContent = 'Modo Oscuro';
+            }
+        });
+
+        // Funcionalidad de los items del menú
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.menu-item').forEach(i => {
+                    i.classList.remove('active');
+                });
+                this.classList.add('active');
+            });
+        });
+
+        // Funcionalidad de los chats
+        document.querySelectorAll('.chat-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.chat-item').forEach(i => {
+                    i.classList.remove('active');
+                });
+                this.classList.add('active');
+            });
+        });
+
+        // Funcionalidad de las pestañas de filtro
+        document.querySelectorAll('.filter-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.filter-tab').forEach(t => {
+                    t.classList.remove('active');
+                });
+                this.classList.add('active');
+            });
+        });
+
+        // Inicializar
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+        updateTopBarPosition(); // Inicializar posición de la barra superior
+
+        // Verificar preferencia del sistema
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+            themeToggle.checked = true;
+            document.body.classList.add('light-mode');
+            themeLabel.textContent = 'Modo Claro';
+        }
+    </script>
+</body>
+</html>
